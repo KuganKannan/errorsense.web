@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ErrorSense | Understand Errors Instantly</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-1: #020617;
+      --bg-2: #0a1024;
+      --surface: rgba(9, 16, 38, 0.6);
+      --surface-strong: rgba(9, 16, 38, 0.9);
+      --line: rgba(148, 163, 184, 0.2);
+      --text-main: #e2e8f0;
+      --text-muted: #9fb0cb;
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --accent-3: #a78bfa;
+      --success: #34d399;
+      --shadow-xl: 0 28px 70px rgba(4, 9, 24, 0.75);
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text-main);
+      background:
+        radial-gradient(1400px 900px at 85% -5%, rgba(99, 102, 241, 0.25), transparent 55%),
+        radial-gradient(900px 500px at 5% 20%, rgba(34, 211, 238, 0.16), transparent 55%),
+        linear-gradient(180deg, var(--bg-2), var(--bg-1));
+      font-family: "Manrope", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -3;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at center, black 30%, transparent 95%);
+      opacity: 0.18;
+      animation: driftGrid 28s linear infinite;
+    }
+
+    @keyframes driftGrid {
+      from { transform: translateY(0); }
+      to { transform: translateY(44px); }
+    }
+
+    .section-padding {
+      padding: 96px 0;
+    }
+
+    .section-heading {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(1.75rem, 2.5vw, 2.4rem);
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      max-width: 700px;
+      margin: 0 auto;
+      font-size: 1.03rem;
+    }
+
+    .glass {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-xl);
+    }
+
+    .navbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 1040;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(2, 6, 23, 0.62);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .navbar-brand {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .navbar-brand:hover,
+    .navbar-brand:focus,
+    .nav-link:hover,
+    .nav-link:focus {
+      color: #fff;
+    }
+
+    .brand-pill {
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(99, 102, 241, 0.45);
+    }
+
+    .nav-link {
+      color: #c7d2fe;
+      font-weight: 600;
+      position: relative;
+      margin-left: 8px;
+      margin-right: 8px;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 4px;
+      width: 0;
+      height: 2px;
+      border-radius: 20px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.28s ease;
+    }
+
+    .nav-link:hover::after,
+    .nav-link:focus::after {
+      width: 100%;
+    }
+
+    .hero {
+      position: relative;
+      padding: 118px 0 82px;
+    }
+
+    .hero-glow {
+      position: absolute;
+      inset: auto;
+      top: -230px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(900px, 94vw);
+      height: 500px;
+      background: radial-gradient(circle at center, rgba(99, 102, 241, 0.42), rgba(34, 211, 238, 0.18) 32%, transparent 72%);
+      filter: blur(18px);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .hero-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(99, 102, 241, 0.12);
+      color: #dbeafe;
+      border: 1px solid rgba(129, 140, 248, 0.36);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 22px;
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.15) inset;
+    }
+
+    .hero-title {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(2.3rem, 6.6vw, 4.35rem);
+      line-height: 1.06;
+      margin-bottom: 16px;
+    }
+
+    .hero-title .highlight {
+      background: linear-gradient(135deg, #c4b5fd 5%, #67e8f9 45%, #818cf8 88%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      color: var(--text-muted);
+      font-size: clamp(1rem, 2.3vw, 1.2rem);
+      max-width: 740px;
+      margin: 0 auto 32px;
+    }
+
+    .btn-premium {
+      border: none;
+      border-radius: 13px;
+      padding: 0.82rem 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .btn-accent {
+      color: #fff;
+      background: linear-gradient(135deg, #6366f1, #22d3ee);
+      box-shadow: 0 10px 28px rgba(99, 102, 241, 0.45);
+    }
+
+    .btn-accent:hover,
+    .btn-accent:focus {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(79, 70, 229, 0.5);
+    }
+
+    .btn-ghost {
+      color: #dbeafe;
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      box-shadow: 0 10px 22px rgba(2, 6, 23, 0.45);
+    }
+
+    .btn-ghost:hover,
+    .btn-ghost:focus {
+      transform: translateY(-2px);
+      color: #fff;
+      background: rgba(99, 102, 241, 0.24);
+    }
+
+    .hero-panel {
+      margin-top: 50px;
+      padding: 20px;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.9), rgba(2, 6, 23, 0.7));
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: var(--shadow-xl);
+    }
+
+    .hero-stat {
+      padding: 18px 16px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      height: 100%;
+    }
+
+    .hero-stat i {
+      color: var(--accent-2);
+      font-size: 1.45rem;
+    }
+
+    .hero-stat h6 {
+      margin: 10px 0 6px;
+      font-weight: 700;
+      color: #eef2ff;
+    }
+
+    .hero-stat p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.93rem;
+    }
+
+    .feature-card,
+    .step-card,
+    .doc-card {
+      position: relative;
+      padding: 28px;
+      height: 100%;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.82), rgba(15, 23, 42, 0.54));
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+      overflow: hidden;
+    }
+
+    .feature-card::before,
+    .step-card::before,
+    .doc-card::before {
+      content: "";
+      position: absolute;
+      top: -80px;
+      right: -80px;
+      width: 200px;
+      height: 200px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.26), transparent 65%);
+      pointer-events: none;
+    }
+
+    .feature-card:hover,
+    .step-card:hover,
+    .doc-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 22px 45px rgba(8, 15, 35, 0.62);
+      border-color: rgba(99, 102, 241, 0.6);
+    }
+
+    .icon-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      color: #fff;
+      font-size: 1.35rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 12px 26px rgba(99, 102, 241, 0.42);
+    }
+
+    .feature-card h5,
+    .step-card h5,
+    .doc-card h5 {
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .feature-card p,
+    .step-card p,
+    .doc-card p {
+      margin-bottom: 0;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      line-height: 1.65;
+    }
+
+    .step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 29px;
+      height: 29px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.25);
+      border: 1px solid rgba(129, 140, 248, 0.5);
+      font-weight: 800;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+      color: #e0e7ff;
+    }
+
+    .download-shell {
+      position: relative;
+      border-radius: var(--radius-xl);
+      padding: clamp(28px, 5vw, 46px);
+      background:
+        radial-gradient(120% 180% at 95% 5%, rgba(34, 211, 238, 0.18), transparent 50%),
+        radial-gradient(120% 180% at 5% 95%, rgba(167, 139, 250, 0.18), transparent 50%),
+        linear-gradient(160deg, rgba(15, 23, 42, 0.92), rgba(2, 6, 23, 0.94));
+      border: 1px solid rgba(129, 140, 248, 0.34);
+      overflow: hidden;
+      box-shadow: var(--shadow-xl);
+    }
+
+    .download-shell::after {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      right: -60px;
+      bottom: -90px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.27), transparent 70%);
+      pointer-events: none;
+    }
+
+    .download-title {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      margin-bottom: 12px;
+    }
+
+    .download-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #dbeafe;
+      font-weight: 700;
+      border: 1px solid rgba(148, 163, 184, 0.34);
+      border-radius: 999px;
+      padding: 8px 14px;
+      background: rgba(30, 41, 59, 0.56);
+      margin-bottom: 16px;
+    }
+
+    .download-note {
+      color: var(--text-muted);
+      margin-top: 14px;
+      margin-bottom: 0;
+      font-size: 0.95rem;
+    }
+
+    .footer {
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 30px 0;
+      color: #b6c2db;
+      background: rgba(2, 6, 23, 0.6);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .footer a {
+      color: #dbeafe;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(125, 211, 252, 0.6);
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .footer a:hover,
+    .footer a:focus {
+      color: #67e8f9;
+      border-color: #67e8f9;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px) scale(0.99);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+      transition-delay: var(--delay, 0ms);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @media (max-width: 991.98px) {
+      .hero {
+        padding-top: 98px;
+      }
+
+      .navbar-collapse {
+        margin-top: 14px;
+        padding: 12px;
+        border-radius: 14px;
+        background: rgba(2, 6, 23, 0.88);
+        border: 1px solid rgba(148, 163, 184, 0.17);
+      }
+
+      .nav-link {
+        margin-left: 0;
+        margin-right: 0;
+      }
+
+      .section-padding {
+        padding: 76px 0;
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      .hero-title {
+        font-size: 2.1rem;
+      }
+
+      .hero-subtitle {
+        font-size: 1rem;
+      }
+
+      .btn-premium {
+        width: 100%;
+      }
+
+      .cta-stack {
+        display: grid;
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-wrap">
+    <div class="container py-2">
+      <a class="navbar-brand" href="#home">
+        <span class="brand-pill"><i class="bi bi-bootstrap-fill"></i></span>
+        ErrorSense
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+          <li class="nav-item"><a class="nav-link" href="#download">Download</a></li>
+          <li class="nav-item"><a class="nav-link" href="#docs">Docs</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero" id="home">
+    <div class="hero-glow"></div>
+    <div class="container text-center">
+      <div class="hero-chip reveal">
+        <i class="bi bi-stars"></i>
+        AI Debugging Assistant Built with Bootstrap
+      </div>
+      <h1 class="hero-title reveal" style="--delay:100ms;">
+        Understand Errors <span class="highlight">Instantly</span>
+      </h1>
+      <p class="hero-subtitle reveal" style="--delay:170ms;">
+        ErrorSense is your AI-powered debugging assistant that turns confusing stack traces into clear, practical fixes in seconds.
+      </p>
+      <div class="d-flex justify-content-center gap-3 cta-stack reveal" style="--delay:240ms;">
+        <a href="" class="btn btn-premium btn-accent">
+          <i class="bi bi-download me-2"></i>Download Now
+        </a>
+        <a href="#docs" class="btn btn-premium btn-ghost">
+          <i class="bi bi-journal-code me-2"></i>View Docs
+        </a>
+      </div>
+
+      <div class="hero-panel glass reveal" style="--delay:310ms;">
+        <div class="row g-3 text-start">
+          <div class="col-md-4">
+            <div class="hero-stat">
+              <i class="bi bi-lightning-charge-fill"></i>
+              <h6>Instant Analysis</h6>
+              <p>Explain errors in moments with low-friction workflows.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="hero-stat">
+              <i class="bi bi-robot"></i>
+              <h6>AI-Powered Insight</h6>
+              <p>Get actionable explanations tailored for developers.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="hero-stat">
+              <i class="bi bi-windows"></i>
+              <h6>Desktop Ready</h6>
+              <p>Download the Windows app and debug without context switching.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section-padding" id="features">
+      <div class="container">
+        <div class="text-center mb-5 reveal">
+          <h2 class="section-heading">Powerful Features for Real Debugging</h2>
+          <p class="section-subtitle">A focused toolkit designed to reduce debugging time and improve clarity for every developer.</p>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-6 col-xl-3 reveal">
+            <article class="feature-card h-100">
+              <span class="icon-badge"><i class="bi bi-chat-left-text-fill"></i></span>
+              <h5>AI Error Explanation</h5>
+              <p>Transforms cryptic errors into understandable language with likely causes and practical next actions.</p>
+            </article>
+          </div>
+          <div class="col-md-6 col-xl-3 reveal" style="--delay:90ms;">
+            <article class="feature-card h-100">
+              <span class="icon-badge"><i class="bi bi-speedometer2"></i></span>
+              <h5>Fast Analysis</h5>
+              <p>Optimized for speed so you can resolve blockers quickly and keep your flow uninterrupted.</p>
+            </article>
+          </div>
+          <div class="col-md-6 col-xl-3 reveal" style="--delay:160ms;">
+            <article class="feature-card h-100">
+              <span class="icon-badge"><i class="bi bi-emoji-smile-fill"></i></span>
+              <h5>Beginner Friendly</h5>
+              <p>Guides newer developers step-by-step while still delivering depth for experienced engineers.</p>
+            </article>
+          </div>
+          <div class="col-md-6 col-xl-3 reveal" style="--delay:230ms;">
+            <article class="feature-card h-100">
+              <span class="icon-badge"><i class="bi bi-layout-text-window-reverse"></i></span>
+              <h5>Clean UI</h5>
+              <p>Minimal, elegant interface with focus-first design that keeps information readable and organized.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-padding pt-2">
+      <div class="container">
+        <div class="text-center mb-5 reveal">
+          <h2 class="section-heading">How It Works</h2>
+          <p class="section-subtitle">From error to understanding in three simple steps.</p>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-4 reveal">
+            <article class="step-card">
+              <span class="step-number">1</span>
+              <span class="icon-badge"><i class="bi bi-clipboard2-pulse"></i></span>
+              <h5>Paste your error</h5>
+              <p>Copy the traceback or compiler message directly into ErrorSense.</p>
+            </article>
+          </div>
+          <div class="col-md-4 reveal" style="--delay:100ms;">
+            <article class="step-card">
+              <span class="step-number">2</span>
+              <span class="icon-badge"><i class="bi bi-cpu-fill"></i></span>
+              <h5>Click analyze</h5>
+              <p>Run the AI analyzer to detect root cause patterns and broken logic paths.</p>
+            </article>
+          </div>
+          <div class="col-md-4 reveal" style="--delay:200ms;">
+            <article class="step-card">
+              <span class="step-number">3</span>
+              <span class="icon-badge"><i class="bi bi-magic"></i></span>
+              <h5>Get explanation instantly</h5>
+              <p>Receive a clear explanation and suggested fixes you can apply right away.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-padding" id="download">
+      <div class="container">
+        <div class="download-shell reveal">
+          <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+              <div class="download-meta">
+                <i class="bi bi-windows"></i>
+                Windows Desktop Build • v1.0
+              </div>
+              <h3 class="download-title">Download ErrorSense for Windows</h3>
+              <p class="section-subtitle text-start m-0">
+                Experience premium AI-assisted debugging with a native desktop app that helps you decode and fix errors faster.
+              </p>
+              <p class="download-note">Includes the latest ErrorSense executable package optimized for local use.</p>
+            </div>
+            <div class="col-lg-5 text-lg-end">
+              <a href="errorsenseapp.zip" class="btn btn-premium btn-accent btn-lg">
+                <i class="bi bi-cloud-download-fill me-2"></i>Download .exe
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-padding pt-2" id="docs">
+      <div class="container">
+        <div class="text-center mb-5 reveal">
+          <h2 class="section-heading">Documentation Quick Guide</h2>
+          <p class="section-subtitle">Start using ErrorSense in minutes with a simple workflow.</p>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-4 reveal">
+            <article class="doc-card h-100">
+              <span class="icon-badge"><i class="bi bi-key-fill"></i></span>
+              <h5>1. Add API Key</h5>
+              <p>Open ErrorSense and paste your OpenAI API key in the secure key field inside the app.</p>
+            </article>
+          </div>
+          <div class="col-md-4 reveal" style="--delay:100ms;">
+            <article class="doc-card h-100">
+              <span class="icon-badge"><i class="bi bi-bug-fill"></i></span>
+              <h5>2. Submit Error</h5>
+              <p>Paste your Python error output and include brief context about what you were trying to run.</p>
+            </article>
+          </div>
+          <div class="col-md-4 reveal" style="--delay:200ms;">
+            <article class="doc-card h-100">
+              <span class="icon-badge"><i class="bi bi-check2-circle"></i></span>
+              <h5>3. Apply Fixes</h5>
+              <p>Review suggested explanations and implement the recommended next steps in your code.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 text-center text-md-start">
+      <p class="mb-0">Made with ❤️ for developers using ErrorSense.</p>
+      <a href="https://github.com/KuganCodeArchive" target="_blank" rel="noopener noreferrer">
+        <i class="bi bi-github me-1"></i>GitHub
+      </a>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const revealElements = document.querySelectorAll('.reveal');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.16,
+      rootMargin: '0px 0px -40px 0px'
+    });
+
+    revealElements.forEach((el) => observer.observe(el));
+  </script>
+</body>
+</html>
